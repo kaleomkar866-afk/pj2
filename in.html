@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goal Gola · daily tracker & record</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(145deg, #f7f3e9 0%, #fff9ef 100%);
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .card {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 250, 240, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 3rem 3rem 2rem 2rem;
+            box-shadow: 0 20px 40px -12px rgba(0, 20, 10, 0.25),
+                        0 8px 16px -8px rgba(0, 0, 0, 0.15),
+                        inset 0 1px 4px #fffbe6;
+            border: 1px solid #f0dbc0;
+            padding: 2rem 1.8rem 2.5rem;
+        }
+        h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #2d4a3b;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 3px dashed #c0b28a;
+            padding-bottom: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        h1 span {
+            background: #e5d7bb;
+            font-size: 1.8rem;
+            padding: 0.2rem 1rem 0.2rem 1.5rem;
+            border-radius: 60px;
+            color: #2e4d37;
+            font-weight: 500;
+            box-shadow: inset 0 -2px 0 #b7a077;
+        }
+        .goal-input-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 32px;
+            background: #e7dcc8;
+            padding: 18px 22px;
+            border-radius: 60px;
+            box-shadow: 0 6px 0 #aa9f86, inset 0 2px 12px #fef6e6;
+        }
+        .goal-input-section input {
+            flex: 3 1 200px;
+            background: #fefcf5;
+            border: 2px solid #c2b094;
+            border-radius: 50px;
+            padding: 16px 22px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #1e3629;
+            outline: none;
+            transition: 0.15s;
+        }
+        .goal-input-section input:focus {
+            border-color: #4d7b5f;
+            box-shadow: 0 0 0 3px rgba(70, 130, 90, 0.3);
+            background: #ffffff;
+        }
+        .goal-input-section button {
+            flex: 1 0 120px;
+            background: #4d7b5f;
+            border: none;
+            border-radius: 60px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: white;
+            padding: 12px 20px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #1e402c, 0 4px 12px rgba(0,0,0,0.1);
+            transition: 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            letter-spacing: 0.5px;
+            border: 1px solid #b2d3b6;
+        }
+        .goal-input-section button:hover {
+            background: #5f8e72;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #1e402c, 0 8px 18px rgba(60, 80, 50, 0.25);
+        }
+        .goal-input-section button:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1e402c;
+        }
+        .active-goals {
+            background: #fcf6ea;
+            border-radius: 40px 40px 24px 24px;
+            padding: 1.8rem 1.5rem;
+            border: 1px solid #e2cfb0;
+            box-shadow: inset 0 1px 10px #fef9e3, 0 10px 18px -20px #433e30;
+            margin-bottom: 2.2rem;
+        }
+        .section-label {
+            display: flex;
+            gap: 8px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #3b5a48;
+            margin-bottom: 1.4rem;
+            align-items: center;
+        }
+        .section-label i {
+            font-size: 2rem;
+        }
+        .goal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .goal-item {
+            background: #fffcf2;
+            border-radius: 100px 30px 30px 100px;
+            border: 2px solid #cdbb9b;
+            display: flex;
+            align-items: center;
+            padding: 6px 6px 6px 18px;
+            box-shadow: 0 4px 0 #ab9f84;
+            transition: 0.15s;
+        }
+        .goal-item.completed {
+            background: #e1f3df;
+            border-color: #6f9e7a;
+            box-shadow: 0 4px 0 #3f7351;
+            opacity: 0.9;
+        }
+        .goal-text {
+            flex: 1;
+            font-size: 1.25rem;
+            font-weight: 550;
+            padding: 10px 6px;
+            color: #2b402b;
+            word-break: break-word;
+        }
+        .completed .goal-text {
+            text-decoration: line-through;
+            color: #4f7352;
+            font-style: italic;
+        }
+        .goal-actions {
+            display: flex;
+            gap: 8px;
+            margin-right: 4px;
+        }
+        .tick-btn {
+            background: #ffe0a3;
+            border: 2px solid #b4915c;
+            border-radius: 40px;
+            font-size: 1.5rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #7e623d;
+            transition: 0.1s;
+            font-weight: bold;
+            color: #4d3a1f;
+        }
+        .tick-btn.completed-btn {
+            background: #9ac791;
+            border-color: #1c6b34;
+            box-shadow: 0 4px 0 #1c5e2b;
+            color: #003015;
+        }
+        .tick-btn:hover {
+            transform: scale(0.97);
+            background: #ffd98c;
+        }
+        .tick-btn.completed-btn:hover {
+            background: #b1e0a8;
+        }
+        .delete-btn {
+            background: #f2cfcf;
+            border: 2px solid #ba7979;
+            border-radius: 40px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #8f4c4c;
+            transition: 0.1s;
+            color: #631e1e;
+        }
+        .delete-btn:hover {
+            background: #f8b5b5;
+        }
+        .record-section {
+            background: #dccdb4;
+            border-radius: 32px 32px 24px 24px;
+            padding: 1.6rem 1.8rem;
+            box-shadow: inset 0 2px 10px #ede3d0, 0 8px 0 #8f7d61;
+        }
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .record-header h2 {
+            font-size: 1.9rem;
+            color: #233629;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .reset-records {
+            background: #ece3d1;
+            border: 2px solid #7b684b;
+            border-radius: 60px;
+            padding: 8px 22px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #3f2f18;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #65553b;
+            transition: 0.1s;
+        }
+        .reset-records:hover {
+            background: #f5efdf;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #65553b;
+        }
+        .reset-records:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #65553b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #faf1e2;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 6px 0 #9f8a68;
+        }
+        th {
+            background: #a48d67;
+            color: white;
+            font-weight: 600;
+            font-size: 1.15rem;
+            padding: 16px 8px;
+            text-align: center;
+            border-bottom: 3px solid #5c4b30;
+        }
+        td {
+            padding: 12px 6px;
+            text-align: center;
+            font-weight: 500;
+            border-bottom: 1px solid #d8c5a4;
+            color: #2f3f2b;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .completed-badge {
+            background: #5d955b;
+            color: white;
+            border-radius: 30px;
+            padding: 5px 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .pending-badge {
+            background: #c9a76b;
+            color: #1d2d18;
+            border-radius: 30px;
+            padding: 5px 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .footer-note {
+            text-align: right;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            color: #49563e;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>
+        ⚽ GOAL GOLA
+        <span>daily</span>
+    </h1>
+
+    <!-- create new goal -->
+    <div class="goal-input-section">
+        <input type="text" id="goalInput" placeholder="e.g. drink 2L water, walk 30min ..." autocomplete="off">
+        <button id="addGoalBtn">➕ ADD GOAL</button>
+    </div>
+
+    <!-- active goals with tick & delete -->
+    <div class="active-goals">
+        <div class="section-label">
+            <span>📋 today's gola list</span>
+        </div>
+        <div id="goalListContainer" class="goal-list">
+            <!-- dynamic goals will appear here -->
+        </div>
+        <div style="text-align: right; margin-top: 16px; color: #4c6242; font-size: 1rem;">✔️ tick when you finish</div>
+    </div>
+
+    <!-- daily record & analysis storage -->
+    <div class="record-section">
+        <div class="record-header">
+            <h2>📆 daily record · analysis</h2>
+            <button class="reset-records" id="clearHistoryBtn">🗑️ clear history</button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table id="recordTable">
+                <thead>
+                    <tr><th>date</th><th>total goals</th><th>completed</th><th>pending</th><th>rate</th></tr>
+                </thead>
+                <tbody id="recordBody">
+                    <!-- dynamic records from localStorage -->
+                </tbody>
+            </table>
+        </div>
+        <div class="footer-note">
+            ⭐ every tick stores daily snapshot
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // --- core storage keys ---
+        const STORAGE_GOALS = 'golaGoals';
+        const STORAGE_RECORDS = 'golaDailyRecords';
+
+        // --- helper: get today's date string (YYYY-MM-DD) ---
+        function getTodayString() {
+            const d = new Date();
+            return d.getFullYear() + '-' + 
+                   String(d.getMonth() + 1).padStart(2, '0') + '-' + 
+                   String(d.getDate()).padStart(2, '0');
+        }
+
+        // --- load goals from localStorage (array of { text, completed }) ---
+        function loadGoals() {
+            const stored = localStorage.getItem(STORAGE_GOALS);
+            if (stored) {
+                try { return JSON.parse(stored); } catch (e) { return []; }
+            }
+            return [];  // default empty
+        }
+
+        // --- save goals array ---
+        function saveGoals(goals) {
+            localStorage.setItem(STORAGE_GOALS, JSON.stringify(goals));
+        }
+
+        // --- load records (array of objects) ---
+        function loadRecords() {
+            const stored = localStorage.getItem(STORAGE_RECORDS);
+            if (stored) {
+                try { return JSON.parse(stored); } catch (e) { return []; }
+            }
+            return [];
+        }
+
+        // --- save records ---
+        function saveRecords(records) {
+            localStorage.setItem(STORAGE_RECORDS, JSON.stringify(records));
+        }
+
+        // --- compute stats for today's goals (total, completed) ---
+        function getTodayStats() {
+            const goals = loadGoals();
+            const total = goals.length;
+            const completed = goals.filter(g => g.completed).length;
+            return { total, completed, pending: total - completed };
+        }
+
+        // --- update or insert today's record based on current goals ---
+        function updateDailyRecord() {
+            const today = getTodayString();
+            const stats = getTodayStats();
+            const records = loadRecords();
+            
+            // find existing record for today
+            const existingIndex = records.findIndex(r => r.date === today);
+            const completionRate = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+            const newRecord = {
+                date: today,
+                total: stats.total,
+                completed: stats.completed,
+                pending: stats.pending,
+                rate: completionRate + '%'
+            };
+
+            if (existingIndex >= 0) {
+                // update existing
+                records[existingIndex] = newRecord;
+            } else {
+                // push new (keep sorted desc by date)
+                records.push(newRecord);
+            }
+
+            // sort by date descending (latest first)
+            records.sort((a,b) => b.date.localeCompare(a.date));
+            saveRecords(records);
+            renderRecordsTable();
+        }
+
+        // --- render the goal list (active + completed) ---
+        function renderGoals() {
+            const goals = loadGoals();
+            const container = document.getElementById('goalListContainer');
+            if (!container) return;
+            
+            if (goals.length === 0) {
+                container.innerHTML = `<div style="text-align:center;padding:30px 20px;background:#efe4d2;border-radius:60px;color:#584b33;font-size:1.2rem;">✨ add a new goal — let's go gola!</div>`;
+                return;
+            }
+
+            let html = '';
+            goals.forEach((goal, index) => {
+                const completedClass = goal.completed ? 'completed' : '';
+                const tickBtnClass = goal.completed ? 'completed-btn' : '';
+                const tickSymbol = goal.completed ? '✓' : '⚪';
+                html += `
+                <div class="goal-item ${completedClass}" data-index="${index}">
+                    <span class="goal-text">${escapeHtml(goal.text)}</span>
+                    <div class="goal-actions">
+                        <div class="tick-btn ${tickBtnClass}" data-index="${index}" data-action="tick">${tickSymbol}</div>
+                        <div class="delete-btn" data-index="${index}" data-action="delete">🗑️</div>
+                    </div>
+                </div>
+                `;
+            });
+            container.innerHTML = html;
+
+            // attach event listeners to buttons (event delegation also possible, but we attach fresh)
+            document.querySelectorAll('.tick-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const idx = btn.dataset.index;
+                    if (idx !== undefined) toggleGoalComplete(parseInt(idx));
+                });
+            });
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const idx = btn.dataset.index;
+                    if (idx !== undefined) deleteGoal(parseInt(idx));
+                });
+            });
+        }
+
+        // simple escape to avoid XSS
+        function escapeHtml(unsafe) {
+            return unsafe.replace(/[&<>"']/g, function(m) {
+                if(m === '&') return '&amp;'; if(m === '<') return '&lt;'; if(m === '>') return '&gt;';
+                if(m === '"') return '&quot;'; return '&#039;';
+            });
+        }
+
+        // --- toggle complete status ---
+        function toggleGoalComplete(index) {
+            const goals = loadGoals();
+            if (index >= 0 && index < goals.length) {
+                goals[index].completed = !goals[index].completed;
+                saveGoals(goals);
+                renderGoals();
+                updateDailyRecord();   // snapshot after tick
+            }
+        }
+
+        // --- delete a goal ---
+        function deleteGoal(index) {
+            const goals = loadGoals();
+            if (index >= 0 && index < goals.length) {
+                goals.splice(index, 1);
+                saveGoals(goals);
+                renderGoals();
+                updateDailyRecord();   // update record after deletion
+            }
+        }
+
+        // --- add new goal ---
+        function addNewGoal() {
+            const input = document.getElementById('goalInput');
+            const text = input.value.trim();
+            if (text === '') {
+                alert('⚽ write a goal!');
+                return;
+            }
+            const goals = loadGoals();
+            goals.push({ text: text, completed: false });
+            saveGoals(goals);
+            input.value = ''; // clear
+            input.focus();
+            renderGoals();
+            updateDailyRecord();  // new goal -> record updated
+        }
+
+        // --- render the historical records table ---
+        function renderRecordsTable() {
+            const records = loadRecords();
+            const tbody = document.getElementById('recordBody');
+            if (!tbody) return;
+
+            if (records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="padding:32px;text-align:center;background:#f2e7d5;">📭 no records yet. tick some goals!</td></tr>`;
+                return;
+            }
+
+            let rows = '';
+            records.forEach(rec => {
+                rows += `<tr>
+                    <td><strong>${rec.date}</strong></td>
+                    <td>${rec.total}</td>
+                    <td><span class="completed-badge">${rec.completed}</span></td>
+                    <td><span class="pending-badge">${rec.pending}</span></td>
+                    <td><strong>${rec.rate}</strong></td>
+                </tr>`;
+            });
+            tbody.innerHTML = rows;
+        }
+
+        // --- clear all history (records) but keep goals? we decide: only clear records ---
+        function clearHistory() {
+            if (confirm('Delete all daily records? (goals will stay)')) {
+                saveRecords([]);
+                renderRecordsTable();
+            }
+        }
+
+        // --- reset everything (optional, but we have clear history, no reset goals to be safe) ---
+        // but we add a way to clear all goals? not needed, but we can provide extra: double tick? no.
+        // extra: if user wants to flush goals, they can delete manually. Keep it minimal.
+
+        // --- initialise page and sync ---
+        function init() {
+            renderGoals();
+            renderRecordsTable();
+
+            // event listeners
+            document.getElementById('addGoalBtn').addEventListener('click', addNewGoal);
+            document.getElementById('goalInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addNewGoal();
+            });
+            document.getElementById('clearHistoryBtn').addEventListener('click', clearHistory);
+
+            // make sure today's record exists (in case there are goals already)
+            updateDailyRecord();  // this will create or update record based on current goals
+        }
+
+        // start everything
+        init();
+    })();
+</script>
+</body>
+</html>
